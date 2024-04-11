@@ -9,3 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest -v
+      - run: python3 -m monitor learn initial.json < examples/quiet.csv
+      - run: python3 -m monitor scan initial.json --save state.json < examples/a.csv
+      - run: python3 -m monitor scan state.json --save state.json < examples/b.csv
