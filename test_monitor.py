@@ -88,3 +88,14 @@ class Chunks(unittest.TestCase):
         a, b, c = sweep(200, 1)
         self.assertGreater(a["early"], c["early"])
         self.assertLess(a["median_delay"], c["median_delay"])
+
+
+class Retry(unittest.TestCase):
+    def test_invalid_chunk_keeps_in_memory_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            state = monitor()
+            stream = io.StringIO("second,channel,reading\n10,x,10.2\n9,x,10.1\n")
+            with self.assertRaises(ValueError):
+                process(state, stream, io.StringIO(), Path(d) / "checkpoint")
+            self.assertIsNone(state.channels["x"].last)
+            self.assertEqual(state.channels["x"].detector.up, 0)

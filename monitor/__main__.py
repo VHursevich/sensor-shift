@@ -1,3 +1,4 @@
+from copy import deepcopy
 import argparse, csv, json, sys, tempfile, shutil
 from pathlib import Path
 from .experiment import sweep
@@ -6,11 +7,13 @@ from .state import Monitor, calibrate, observations
 
 def process(state, stream, output, checkpoint):
     # Spool until the chunk validates. Never emit a partial chunk on bad input.
+    staged = deepcopy(state)
     with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as temp:
         for row in observations(stream):
-            for event in state.feed(*row):
+            for event in staged.feed(*row):
                 print(json.dumps(event), file=temp)
-        state.write(checkpoint)
+        staged.write(checkpoint)
+        state.channels = staged.channels
         temp.seek(0)
         shutil.copyfileobj(temp, output)
 
